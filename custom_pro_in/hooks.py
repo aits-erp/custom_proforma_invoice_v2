@@ -5,6 +5,21 @@ app_description = "test"
 app_email = "pankaj@aitsind.com"
 app_license = "mit"
 
+
+doctype_js = {
+    "Sales Order": "public/js/sales_order.js",
+}
+
+override_whitelisted_methods = {
+    "erpnext.selling.doctype.proforma_invoice.proforma_invoice.get_stock_reservation_status":
+        "custom_pro_in.custom_pro_in.doctype.proforma_invoice.proforma_invoice.get_stock_reservation_status",
+}
+
+override_doctype_class = {
+    "Proforma Invoice": "custom_pro_in.custom_pro_in.doctype.proforma_invoice.proforma_invoice.ProformaInvoice"
+}
+
+
 # Apps
 # ------------------
 
