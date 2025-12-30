@@ -147,7 +147,40 @@ frappe.ui.form.on("Proforma Invoice", {
         if (frm.doc.docstatus > 0) {
             frm.set_df_property("reserve_stock", "description", null);
         }
+        // Make Taxes grid editable inline
+        if (frm.fields_dict.taxes) {
+            frm.fields_dict.taxes.grid.editable_rows = true;
+
+            // ensure columns are editable
+            frm.fields_dict.taxes.grid.editable_fields = [
+                { fieldname: "charge_type", columns: 2 },
+                { fieldname: "account_head", columns: 4 },
+                { fieldname: "rate", columns: 2 },
+                { fieldname: "tax_amount", columns: 2 },
+            ];
+        }
+
+               
+        if (!grid) return;
+
+        // Stop opening popup dialog
+           const grid = frm.fields_dict.taxes?.grid;
+        if (!grid) return;
+
+        // Disable popup forever
+        grid.open_grid_row = function () {
+            return;
+        };
+
+        grid.editable_rows = true;
+        grid.refresh();
+          frm.fields_dict.items.grid.toggle_enable("rate", true);
     },
+
+
+    
+
+    
 
     get_items_from_internal_purchase_order(frm) {
         if (!frappe.model.can_read("Purchase Order")) {
@@ -553,6 +586,8 @@ frappe.ui.form.on("Proforma Invoice", {
     },
 });
 
+
+
 frappe.ui.form.on("Proforma Invoice Item", {
     
     qty: function (frm, cdt, cdn) {
@@ -618,6 +653,47 @@ frappe.ui.form.on("Proforma Invoice Item", {
 }
 
 });
+
+
+frappe.ui.form.on("Proforma Invoice", {
+    onload(frm) {
+        // if taxes table is empty → create one default row
+        if (!frm.doc.taxes || frm.doc.taxes.length === 0) {
+            frm.add_child("taxes");
+            frm.refresh_field("taxes");
+        }
+    },
+
+    refresh(frm) {
+        // keep grid inline (no popup)
+        const grid = frm.fields_dict.taxes?.grid;
+        if (!grid) return;
+
+        grid.editable_rows = true;
+
+        // optional: stop popup dialog
+        grid.open_grid_row = function () {
+            return;
+        };
+
+        grid.refresh();
+    }
+});
+
+frappe.ui.form.on("Proforma Invoice", {
+    refresh(frm) {
+        const grid = frm.fields_dict.taxes?.grid;
+        if (!grid) return;
+
+        // block popup forever
+        grid.open_grid_row = function () {
+            return;
+        };
+
+        grid.refresh();
+    }
+});
+
 
 
 
